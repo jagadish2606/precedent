@@ -1,0 +1,233 @@
+modules:
+  # ---------- Jira surface ----------
+  jira:issuePanel:
+    - key: precedent-issue-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Precedent
+      icon: resource:icons;precedent.svg
+
+  jira:adminPage:
+    - key: precedent-settings
+      title: Precedent settings
+      resource: admin
+      resolver:
+        function: resolver
+      render: native
+
+  # ---------- Confluence surface ----------
+  confluence:contentAction:
+    - key: precedent-log-from-page
+      title: Log a decision (Precedent)
+      resource: confluence-action
+      resolver:
+        function: resolver
+      render: native
+      viewportSize: medium
+
+  # ---------- Rovo agent + reusable skill ----------
+  rovo:agent:
+    - key: precedent-agent
+      name: Precedent
+      description: Remembers what your team already decided, and warns when new work contradicts it.
+      icon: resource:icons;precedent.svg
+      prompt: resource:prompts;agent-prompt.txt
+      conversationStarters:
+        - Does this work item contradict anything we already decided?
+        - What has the team decided about this?
+        - Log this as a decision
+        - Find the decisions on this page and log them
+        - Show recent decisions in this project
+      actions:
+        - find-decisions
+        - check-conflict
+        - log-decision
+        - list-recent-decisions
+        - read-page
+      skills:
+        - decision-check
+      followUpPrompt: Suggest one next step, such as linking the decision to the work item, superseding an outdated decision, or asking the decision owner.
+
+  rovo:skill:
+    - key: decision-check
+      source:
+        dir: skills/decision-check
+      dependencies:
+        tools:
+          - find-decisions
+          - check-conflict
+
+  # ---------- MCP server (same actions, exposed as tools) ----------
+  rovo:mcp:
+    - key: precedent-mcp
+      name: Precedent decisions
+      tools:
+        - find-decisions
+        - check-conflict
+        - log-decision
+        - list-recent-decisions
+
+  # ---------- Actions (one implementation, three surfaces) ----------
+  action:
+    - key: find-decisions
+      name: Find decisions
+      function: findDecisionsFn
+      actionVerb: GET
+      description: |
+        Find team decisions related to a Jira work item or a free-text topic.
+        Returns each decision's id, title, statement, rationale, owner, date, status, links and a relevance score.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira work item key such as BILL-42. Use the current work item when the user is viewing one.
+        query:
+          title: Topic
+          type: string
+          required: false
+          description: Free-text topic to search decisions for, such as "billing database".
+    - key: check-conflict
+      name: Check for conflicts
+      function: checkConflictFn
+      actionVerb: GET
+      description: |
+        Compare a Jira work item, or any proposed change described in text, with the team's active decisions.
+        Returns a verdict (conflict, possible-conflict or clear) per related decision, with the evidence.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira work item key to check. Use the current work item when the user is viewing one.
+        proposal:
+          title: Proposed change
+          type: string
+          required: false
+          description: Text describing a proposed change, such as a pull request or branch description.
+    - key: log-decision
+      name: Log a decision
+      function: logDecisionFn
+      actionVerb: CREATE
+      description: |
+        Save a new team decision to the Precedent decision log. Always confirm the title and statement with the user first.
+      inputs:
+        title:
+          title: Title
+          type: string
+          required: true
+          description: Short name of the decision, such as "Billing stays on Postgres".
+        statement:
+          title: Decision
+          type: string
+          required: true
+          description: What was decided, in one or two sentences.
+        rationale:
+          title: Rationale
+          type: string
+          required: false
+          description: Why it was decided.
+        issueKeys:
+          title: Related work items
+          type: string
+          required: false
+          description: Comma-separated Jira work item keys this decision applies to.
+        tags:
+          title: Tags
+          type: string
+          required: false
+          description: Comma-separated keywords, such as "postgres, billing, database".
+        sourceUrl:
+          title: Source link
+          type: string
+          required: false
+          description: Link to the Confluence page, comment or pull request where it was decided.
+    - key: list-recent-decisions
+      name: List recent decisions
+      function: listRecentFn
+      actionVerb: GET
+      description: List the most recent team decisions, optionally for one Jira project.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key such as BILL.
+
+    - key: read-page
+      name: Read this Confluence page
+      function: readPageFn
+      actionVerb: GET
+      description: |
+        Read the text of the Confluence page the user is viewing (or a page id), so decisions in it can be found and logged.
+        Returns the page title, url and text.
+      inputs:
+        pageId:
+          title: Page id
+          type: string
+          required: false
+          description: Confluence page id. Leave empty to use the page the user is viewing.
+
+  # ---------- Functions ----------
+  function:
+    - key: resolver
+      handler: index.resolverHandler
+    - key: findDecisionsFn
+      handler: index.findDecisions
+    - key: checkConflictFn
+      handler: index.checkConflict
+    - key: logDecisionFn
+      handler: index.logDecision
+    - key: listRecentFn
+      handler: index.listRecent
+    - key: readPageFn
+      handler: index.readPage
+    - key: migrateFn
+      handler: index.runMigrations
+
+  # ---------- Storage ----------
+  sql:
+    - key: main
+      engine: mysql
+
+  scheduledTrigger:
+    - key: precedent-migrations
+      function: migrateFn
+      interval: hour
+
+resources:
+  - key: panel
+    path: src/frontend/index.jsx
+  - key: confluence-action
+    path: src/frontend/confluence.jsx
+  - key: admin
+    path: src/frontend/admin.jsx
+  - key: icons
+    path: static/icons
+  - key: prompts
+    path: static/prompts
+
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - read:confluence-content.summary
+    - read:page:confluence
+    - read:blogpost:confluence
+    # Teamwork Graph: the persisted query reads Jira work items and Confluence pages.
+    - read:graph:issue:jira
+    - read:graph:page:confluence
+
+app:
+  # One installation across Jira (required) and Confluence (optional), so both
+  # share the same Forge SQL database of decisions.
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/d9d2a7dd-6279-4833-8317-7e8738e378c1

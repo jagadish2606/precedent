@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5E6C84"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#C1C7D0;stroke-width:1.5;rx:10}
+      .core{fill:#E9F2FF;stroke:#0C66E4;stroke-width:1.5}
+      .store{fill:#DCFFF1;stroke:#1F845A;stroke-width:1.5}
+      .graph{fill:#F3F0FF;stroke:#6E5DC6;stroke-width:1.5}
+      .t{font-size:15px;font-weight:600;fill:#172B4D}
+      .s{font-size:12px;fill:#44546F}
+      .h{font-size:13px;font-weight:700;fill:#626F86;letter-spacing:.06em}
+      .l{stroke:#5E6C84;stroke-width:1.5;fill:none;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="960" height="520" fill="#FAFBFC"/>
+  <text x="30" y="36" class="h">WHERE PEOPLE WORK</text>
+
+  <rect x="30" y="52" width="200" height="74" rx="10" class="box"/>
+  <text x="46" y="80" class="t">Jira work item panel</text>
+  <text x="46" y="100" class="s">Conflicts · consistent</text>
+  <text x="46" y="116" class="s">Linked pages not logged</text>
+
+  <rect x="30" y="140" width="200" height="60" rx="10" class="box"/>
+  <text x="46" y="166" class="t">Confluence page action</text>
+  <text x="46" y="186" class="s">Log a decision · Let Precedent find them</text>
+
+  <rect x="30" y="214" width="200" height="60" rx="10" class="box"/>
+  <text x="46" y="240" class="t">Precedent Rovo agent</text>
+  <text x="46" y="260" class="s">+ decision-check skill</text>
+
+  <rect x="30" y="288" width="200" height="60" rx="10" class="box"/>
+  <text x="46" y="314" class="t">MCP server</text>
+  <text x="46" y="334" class="s">Rovo Studio · MCP clients</text>
+
+  <rect x="30" y="362" width="200" height="60" rx="10" class="box"/>
+  <text x="46" y="388" class="t">Jira admin page</text>
+  <text x="46" y="408" class="s">Count · reset to samples</text>
+
+  <text x="330" y="36" class="h">FORGE APP (RUNS ON ATLASSIAN)</text>
+  <rect x="330" y="52" width="300" height="370" rx="12" class="core"/>
+  <text x="350" y="84" class="t">UI resolvers + Rovo actions</text>
+  <text x="350" y="104" class="s">find-decisions · check-conflict · log-decision</text>
+  <text x="350" y="120" class="s">list-recent-decisions · read-page</text>
+  <line x1="350" y1="138" x2="610" y2="138" stroke="#85B8FF"/>
+  <text x="350" y="166" class="t">matching.js</text>
+  <text x="350" y="186" class="s">Relevance: links, tags, meaningful words</text>
+  <text x="350" y="202" class="s">Conflict: what decisions reject vs adopt</text>
+  <text x="350" y="218" class="s">Decision extraction from pages</text>
+  <text x="350" y="234" class="s">Deterministic, unit-tested, no LLM call</text>
+  <line x1="350" y1="252" x2="610" y2="252" stroke="#85B8FF"/>
+  <text x="350" y="280" class="t">context.js · twg.js</text>
+  <text x="350" y="300" class="s">Reads work items and pages as the user</text>
+  <text x="350" y="316" class="s">Persisted Teamwork Graph query</text>
+  <line x1="350" y1="334" x2="610" y2="334" stroke="#85B8FF"/>
+  <text x="350" y="362" class="t">safe() wrapper</text>
+  <text x="350" y="382" class="s">Honest errors: the agent never claims</text>
+  <text x="350" y="398" class="s">a save that didn't happen</text>
+
+  <text x="720" y="36" class="h">DATA</text>
+  <rect x="720" y="52" width="210" height="110" rx="12" class="store"/>
+  <text x="740" y="84" class="t">Forge SQL</text>
+  <text x="740" y="104" class="s">Shared decision log</text>
+  <text x="740" y="120" class="s">(Jira + Confluence, one install)</text>
+  <text x="740" y="136" class="s">Stable D-n refs · migrations</text>
+  <text x="740" y="152" class="s">No personal data</text>
+
+  <rect x="720" y="186" width="210" height="96" rx="12" class="graph"/>
+  <text x="740" y="218" class="t">Teamwork Graph</text>
+  <text x="740" y="238" class="s">Confluence page → links →</text>
+  <text x="740" y="254" class="s">Jira work item</text>
+
+  <rect x="720" y="306" width="210" height="116" rx="12" class="box"/>
+  <text x="740" y="338" class="t">Jira + Confluence APIs</text>
+  <text x="740" y="358" class="s">Work item summary, labels,</text>
+  <text x="740" y="374" class="s">parent, links · page body</text>
+  <text x="740" y="390" class="s">(asUser, read-only)</text>
+
+  <path d="M230 89 H330" class="l"/>
+  <path d="M230 170 H330" class="l"/>
+  <path d="M230 244 H330" class="l"/>
+  <path d="M230 318 H330" class="l"/>
+  <path d="M230 392 H330" class="l"/>
+  <path d="M630 107 H720" class="l"/>
+  <path d="M630 234 H720" class="l"/>
+  <path d="M630 364 H720" class="l"/>
+
+  <text x="30" y="470" class="s">One set of actions serves every surface. No external egress, no Forge LLM usage: the agent explains, the code decides.</text>
+</svg>
