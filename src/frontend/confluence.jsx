@@ -81,6 +81,9 @@ const App = () => {
         <Label labelFor={getFieldId('issueKeys')}>Jira work items it applies to</Label>
         <Textfield {...register('issueKeys')} defaultValue={draft.issueKeys} placeholder="BILL-42, BILL-43" />
       </FormSection>
+      {rovoOn === false && (
+        <Text size="small">Rovo isn't turned on for this site, so Precedent can't read the page for you. Fill in the form instead.</Text>
+      )}
       <FormFooter>
         {rovoOn !== false && (
         <Button
@@ -95,8 +98,8 @@ const App = () => {
                   prompt: 'Find the decisions on this page and help me log them.',
                 })
               )
-              .catch((e) => console.warn('rovo.open failed', e));
-            setHandedOff(true);
+              .then(() => setHandedOff(true))
+              .catch(() => setRovoOn(false));
           }}
         >
           Let Precedent find them

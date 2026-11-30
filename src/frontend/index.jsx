@@ -108,13 +108,15 @@ const App = () => {
       .catch(() => setRovoOn(false));
   }, []);
 
+  // rovo.open throws when chat can't open (for example, Rovo isn't active on the site).
+  // Then we hide the agent buttons and explain, instead of a button that does nothing.
+  const openAgent = (prompt) =>
+    Promise.resolve()
+      .then(() => rovo.open({ type: 'forge', agentKey: 'precedent-agent', agentName: 'Precedent', prompt }))
+      .catch(() => setRovoOn(false));
+
   const askAgent = () =>
-    rovo.open({
-      type: 'forge',
-      agentKey: 'precedent-agent',
-      agentName: 'Precedent',
-      prompt: `Does ${data?.work?.key || 'this work item'} contradict anything we already decided? Explain with the decision ids.`,
-    });
+    openAgent(`Does ${data?.work?.key || 'this work item'} contradict anything we already decided? Explain with the decision ids.`);
 
   if (!data) return <Spinner label="Checking decisions" />;
   if (data.error) {
@@ -224,12 +226,9 @@ const App = () => {
                     <Button
                       appearance="subtle"
                       onClick={() =>
-                        rovo.open({
-                          type: 'forge',
-                          agentKey: 'precedent-agent',
-                          agentName: 'Precedent',
-                          prompt: `Read the Confluence page "${p.title}" (page id ${p.id}), list the decisions on it that are not in the Precedent log yet, and help me log them.`,
-                        })
+                        openAgent(
+                          `Read the Confluence page "${p.title}" (page id ${p.id}), list the decisions on it that are not in the Precedent log yet, and help me log them.`
+                        )
                       }
                     >
                       Log with Precedent
