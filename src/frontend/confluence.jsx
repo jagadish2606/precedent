@@ -21,10 +21,15 @@ const App = () => {
   const [saved, setSaved] = useState(null);
   const [saving, setSaving] = useState(false);
   const [handedOff, setHandedOff] = useState(false);
+  const [rovoOn, setRovoOn] = useState(null);
   const { handleSubmit, register, getFieldId } = useForm();
 
   useEffect(() => {
     invoke('getPageDraft').then(setDraft);
+    rovo
+      .isEnabled()
+      .then((on) => setRovoOn(Boolean(on)))
+      .catch(() => setRovoOn(false));
   }, []);
 
   if (!draft) return <Spinner label="Reading this page" />;
@@ -77,6 +82,7 @@ const App = () => {
         <Textfield {...register('issueKeys')} defaultValue={draft.issueKeys} placeholder="BILL-42, BILL-43" />
       </FormSection>
       <FormFooter>
+        {rovoOn !== false && (
         <Button
           appearance="subtle"
           onClick={() => {
@@ -95,6 +101,7 @@ const App = () => {
         >
           Let Precedent find them
         </Button>
+        )}
         <Button appearance="primary" type="submit" isLoading={saving}>
           Log decision
         </Button>

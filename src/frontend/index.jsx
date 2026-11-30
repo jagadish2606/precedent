@@ -93,6 +93,8 @@ const App = () => {
   const [data, setData] = useState(null);
   const [mode, setMode] = useState('view');
   const [notice, setNotice] = useState(null);
+  // null = still checking; false = this site has no Rovo, so hide the agent buttons.
+  const [rovoOn, setRovoOn] = useState(null);
 
   const load = async () => {
     setData(null);
@@ -100,6 +102,10 @@ const App = () => {
   };
   useEffect(() => {
     load();
+    rovo
+      .isEnabled()
+      .then((on) => setRovoOn(Boolean(on)))
+      .catch(() => setRovoOn(false));
   }, []);
 
   const askAgent = () =>
@@ -214,6 +220,7 @@ const App = () => {
                 {p.unlogged > 0 ? (
                   <Inline space="space.100" alignBlock="center">
                     <Lozenge appearance="new">{`${p.unlogged} not logged yet`}</Lozenge>
+                    {rovoOn !== false && (
                     <Button
                       appearance="subtle"
                       onClick={() =>
@@ -227,6 +234,7 @@ const App = () => {
                     >
                       Log with Precedent
                     </Button>
+                    )}
                   </Inline>
                 ) : (
                   <Text size="small">
@@ -245,11 +253,16 @@ const App = () => {
         <Button appearance="primary" onClick={() => setMode('log')}>
           Log a decision
         </Button>
-        <Button onClick={askAgent}>Ask Precedent</Button>
+        {rovoOn !== false && <Button onClick={askAgent}>Ask Precedent</Button>}
         <Button appearance="subtle" onClick={load}>
           Re-check
         </Button>
       </Inline>
+      {rovoOn === false && (
+        <Text size="small" color="color.text.subtlest">
+          Rovo isn't turned on for this site, so the Precedent chat agent is unavailable. Everything in this panel still works.
+        </Text>
+      )}
     </Stack>
   );
 };
