@@ -24,7 +24,7 @@
 
   <rect x="30" y="140" width="200" height="60" rx="10" class="box"/>
   <text x="46" y="166" class="t">Confluence page action</text>
-  <text x="46" y="186" class="s">Log a decision · Let Precedent find them</text>
+  <text x="46" y="186" class="s">Log a decision · or ask the agent</text>
 
   <rect x="30" y="214" width="200" height="60" rx="10" class="box"/>
   <text x="46" y="240" class="t">Precedent Rovo agent</text>
